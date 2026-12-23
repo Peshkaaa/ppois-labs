@@ -4,13 +4,33 @@
 
 ## Сборка и запуск
 
+### Windows (Visual Studio 2022, через CMake-пресеты)
+
+```powershell
+cmake --preset windows-release
+cmake --build --preset windows-release
+.\build\bin\hotel.exe
+```
+
+Для отладочной сборки используйте пресеты `windows-debug`:
+
+```powershell
+cmake --preset windows-debug
+cmake --build --preset windows-debug
+.\build\bin\hotel.exe
+```
+
+### Универсально (CMake без пресетов)
+
 ```bash
 cmake -S . -B build
 cmake --build build
-./build/hotel
+./build/bin/hotel
 ```
 
-Без CMake: `g++ -std=c++17 -Iinclude src/main.cpp -o hotel`
+На Windows исполняемый файл находится в `build\bin\hotel.exe`, на Linux/macOS — в `build/bin/hotel`.
+
+Без CMake: `g++ -std=c++17 -Iinclude src/main.cpp -o hotel` (Windows: `g++ -std=c++17 -Iinclude src\main.cpp -o hotel.exe`).
 
 ## Статистика
 
