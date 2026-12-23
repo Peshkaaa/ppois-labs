@@ -30,7 +30,18 @@ cmake --build build
 
 На Windows исполняемый файл находится в `build\bin\hotel.exe`, на Linux/macOS — в `build/bin/hotel`.
 
-Без CMake: `g++ -std=c++17 -Iinclude src/main.cpp -o hotel` (Windows: `g++ -std=c++17 -Iinclude src\main.cpp -o hotel.exe`).
+Без CMake: `g++ -std=c++17 -Iinclude src/*.cpp -o hotel` (Windows: `g++ -std=c++17 -Iinclude src/*.cpp -o hotel.exe`).
+
+## Структура исходников
+
+- `include/*.hpp` — header-only предметная модель гостиницы.
+- `src/main.cpp` — точка входа и включение UTF-8 в консоли Windows.
+- `src/console_io.hpp`, `src/console_io.cpp` — ввод, разбор сумм и форматирование времени.
+- `src/hotel_console.hpp` — объявление класса `ConsoleApp` и состояние приложения.
+- `src/console_core.cpp` — конструктор, цикл меню, демо-данные, поиск объектов и сводный отчёт.
+- `src/console_frontdesk.cpp` — номера, гости, бронирования, счета и платежи.
+- `src/console_services.cpp` — ресторан, рум-сервис, парковка, конференц-зал, спа и трансферы.
+- `src/console_operations.cpp` — персонал, хозяйственная служба, отзывы, уведомления и жалобы.
 
 ## Консольное управление
 
