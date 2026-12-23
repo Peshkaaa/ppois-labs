@@ -54,6 +54,7 @@ public:
         if (description_.empty()) throw InvalidDataException("пустое описание жалобы");
     }
     bool isOpen() const { return !resolved_; }
+    const std::string& description() const { return description_; }
     Money compensation() const { return compensation_; }
     bool needsEscalation() const { return !resolved_ && manager_ == nullptr; }
     void escalateTo(Manager& manager) {

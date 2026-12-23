@@ -16,6 +16,7 @@ public:
     }
     const std::string& name() const { return name_; }
     int quantity() const { return quantity_; }
+    int minimumLevel() const { return minimumLevel_; }
     void consume(int amount) {
         if (amount <= 0) throw InvalidDataException("списание должно быть положительным");
         if (amount > quantity_) throw InvalidDataException("недостаточно материала: " + name_);
@@ -127,6 +128,9 @@ public:
         : description_(description), foundInRoom_(&room), foundDate_(foundDate) {
         if (description_.empty()) throw InvalidDataException("пустое описание забытой вещи");
     }
+    const std::string& description() const { return description_; }
+    const Room& room() const { return *foundInRoom_; }
+    const Date& foundDate() const { return foundDate_; }
     bool isClaimed() const { return claimed_; }
     void claim() {
         if (claimed_) throw InvalidStatusTransitionException("вещь уже возвращена");

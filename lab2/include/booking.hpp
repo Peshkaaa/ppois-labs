@@ -63,7 +63,7 @@ public:
     bool appliesOn(const Date& day) const { return period_.contains(day); }
     Money adjust(const Money& base) const { return base.percentOf(multiplierPercent_); }
     Money applyIfActive(const Money& base, const Date& day) const {
-        return appliesOn(day) ? adjust(base) : base;
+        return appliesOn(day) ? base.add(adjust(base)) : base;
     }
 };
 

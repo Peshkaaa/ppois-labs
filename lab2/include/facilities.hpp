@@ -14,11 +14,12 @@ public:
     }
     int number() const { return number_; }
     bool isFree() const { return !occupied_; }
-    void park(const std::string& plate) {
+    const std::string& plate() const { return plate_; }
+    void park(const std::string& newPlate) {
         if (occupied_) throw InvalidStatusTransitionException("место уже занято");
-        if (plate.empty()) throw InvalidDataException("пустой номер автомобиля");
+        if (newPlate.empty()) throw InvalidDataException("пустой номер автомобиля");
         occupied_ = true;
-        plate_ = plate;
+        plate_ = newPlate;
     }
     void leave() {
         if (!occupied_) throw InvalidStatusTransitionException("место свободно");
@@ -33,16 +34,17 @@ class Parking {
     Money dailyFee_;
 public:
     explicit Parking(const Money& dailyFee) : dailyFee_(dailyFee) {}
+    const std::vector<ParkingSpot>& spots() const { return spots_; }
     void addSpot(const ParkingSpot& spot) { spots_.push_back(spot); }
     int freeSpots() const {
         int count = 0;
         for (const ParkingSpot& spot : spots_) count += spot.isFree();
         return count;
     }
-    int parkCar(const std::string& plate) {
+    int parkCar(const std::string& plateNumber) {
         for (ParkingSpot& spot : spots_) {
             if (spot.isFree()) {
-                spot.park(plate);
+                spot.park(plateNumber);
                 return spot.number();
             }
         }
@@ -51,6 +53,17 @@ public:
     Money feeForDays(int days) const {
         if (days <= 0) throw InvalidDataException("число дней должно быть положительным");
         return dailyFee_.multiply(days);
+    }
+    Money releaseSpot(int spotNumber, int days) {
+        for (ParkingSpot& spot : spots_) {
+            if (spot.number() == spotNumber) {
+                if (spot.isFree()) throw InvalidStatusTransitionException("место уже свободно");
+                const Money fee = feeForDays(days);
+                spot.leave();
+                return fee;
+            }
+        }
+        throw InvalidDataException("парковочное место не найдено: " + std::to_string(spotNumber));
     }
 };
 
@@ -66,6 +79,7 @@ public:
     }
     const std::string& name() const { return name_; }
     int capacity() const { return capacity_; }
+    Money hourlyRate() const { return hourlyRate_; }
     bool fits(int attendees) const { return attendees > 0 && attendees <= capacity_; }
     Money costForHours(int hours) const {
         if (hours <= 0) throw InvalidDataException("число часов должно быть положительным");
@@ -104,6 +118,8 @@ public:
         if (name_.empty() || durationMinutes_ <= 0) throw InvalidDataException("неверные параметры процедуры");
     }
     const std::string& name() const { return name_; }
+    int durationMinutes() const { return durationMinutes_; }
+    Money price() const { return price_; }
     Money priceForGuest(const Guest& guest) const {
         return price_.subtract(price_.percentOf(guest.discountPercent()));
     }
@@ -142,6 +158,9 @@ public:
         : guest_(&guest), destination_(destination), price_(price) {
         if (destination_.empty()) throw InvalidDataException("пустое направление трансфера");
     }
+    const Guest& guest() const { return *guest_; }
+    const std::string& destination() const { return destination_; }
+    Money price() const { return price_; }
     bool isConfirmed() const { return confirmed_; }
     void confirm() {
         if (confirmed_) throw InvalidStatusTransitionException("трансфер уже подтверждён");

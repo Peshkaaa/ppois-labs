@@ -108,6 +108,7 @@ public:
     int guestId() const { return guestId_; }
     const PassportData& passport() const { return passport_; }
     LoyaltyCard& loyaltyCard() const { return *loyaltyCard_; }
+    const std::vector<std::string>& preferences() const { return preferences_; }
     void addPreference(const std::string& preference) {
         if (preference.empty()) throw InvalidDataException("пустое предпочтение");
         if (!hasPreference(preference)) preferences_.push_back(preference);

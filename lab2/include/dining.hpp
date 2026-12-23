@@ -19,6 +19,7 @@ public:
     }
     const std::string& name() const { return name_; }
     Money price() const { return price_; }
+    const std::string& category() const { return category_; }
     bool isAvailable() const { return available_; }
     void markUnavailable() { available_ = false; }
     void markAvailable() { available_ = true; }
@@ -94,6 +95,7 @@ public:
     }
     const std::string& name() const { return name_; }
     Menu& menu() const { return *menu_; }
+    const std::vector<Table>& tables() const { return tables_; }
     void addTable(const Table& table) { tables_.push_back(table); }
     int seatParty(int guests) {
         for (Table& table : tables_) {
@@ -103,6 +105,15 @@ public:
             }
         }
         throw CapacityExceededException("нет свободного столика для компании");
+    }
+    void releaseTable(int tableNumber) {
+        for (Table& table : tables_) {
+            if (table.number() == tableNumber) {
+                table.release();
+                return;
+            }
+        }
+        throw InvalidDataException("столик не найден: " + std::to_string(tableNumber));
     }
     int freeTableCount() const {
         int count = 0;

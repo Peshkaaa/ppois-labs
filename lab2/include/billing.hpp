@@ -80,6 +80,8 @@ public:
         if (invoiceId <= 0) throw InvalidDataException("неверный номер счёта");
     }
     int invoiceId() const { return invoiceId_; }
+    const Guest& guest() const { return *guest_; }
+    const std::vector<Payment>& payments() const { return payments_; }
     void addItem(const InvoiceItem& item) { items_.push_back(item); }
     Money subtotal() const {
         Money sum;
@@ -126,11 +128,11 @@ public:
 
 // Возврат платежа
 class Refund {
-    Payment* payment_;
+    const Payment* payment_;
     Money amount_;
     std::string reason_;
 public:
-    Refund(Payment& payment, const Money& amount, const std::string& reason)
+    Refund(const Payment& payment, const Money& amount, const std::string& reason)
         : payment_(&payment), amount_(amount), reason_(reason) {
         if (!payment_->isPaid()) throw InvalidPaymentException("возврат по неоплаченному платежу");
         if (amount_.cents() > payment_->amount().cents()) throw InvalidPaymentException("возврат больше платежа");
