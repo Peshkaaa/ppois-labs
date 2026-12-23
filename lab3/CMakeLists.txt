@@ -6,7 +6,16 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(factory src/main.cpp)
+add_executable(factory
+    src/main.cpp
+    src/console_io.cpp
+    src/factory_core.cpp
+    src/factory_staff_warehouse.cpp
+    src/factory_shopfloor.cpp
+    src/factory_quality.cpp
+    src/factory_commerce.cpp
+    src/factory_finance_safety.cpp
+)
 target_include_directories(factory PRIVATE include)
 
 if(MSVC)

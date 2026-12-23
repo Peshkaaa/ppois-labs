@@ -18,7 +18,22 @@ cmake --build --preset windows-release
 .\build\bin\factory.exe
 ```
 
-Без CMake: `g++ -std=c++17 -Iinclude src/main.cpp -o factory`
+Для отладочной сборки используйте пресеты `windows-debug`.
+
+Без CMake: `g++ -std=c++17 -Iinclude src/*.cpp -o factory`
+
+## Структура исходников
+
+- `include/*.hpp` — header-only предметная модель завода.
+- `src/main.cpp` — точка входа и включение UTF-8 в консоли Windows.
+- `src/console_io.hpp`, `src/console_io.cpp` — ввод, разбор чисел, форматирование и доступ по индексу.
+- `src/factory_console.hpp` — объявление класса `FactoryApp`, вспомогательные структуры и состояние приложения.
+- `src/factory_core.cpp` — конструктор, цикл меню, демо-данные, поиск объектов и сводный отчёт.
+- `src/factory_staff_warehouse.cpp` — персонал, обучение, смены, пропуска, склады и инвентаризация.
+- `src/factory_shopfloor.cpp` — оборудование, ремонт, простои, производственные линии, заказы и партии.
+- `src/factory_quality.cpp` — стандарты, контроль партий, дефекты и лабораторные испытания.
+- `src/factory_commerce.cpp` — поставщики, закупки, продажи, счета и доставка.
+- `src/factory_finance_safety.cpp` — счета, зарплата, бюджет, энергия, охрана труда и уведомления.
 
 ## Интерактивная консоль
 
