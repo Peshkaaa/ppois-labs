@@ -44,6 +44,7 @@ class ProductionLine {
     int stopCount_ = 0;
 public:
     explicit ProductionLine(const std::string& name) : name_(name) {}
+    const std::string& name() const { return name_; }
     void install(Machine& m) { machines_.push_back(&m); }
     void start() {
         if (machines_.empty()) throw MachineUnavailableException("на линии " + name_ + " нет станков");
@@ -77,6 +78,8 @@ class ProductBatch {
 public:
     ProductBatch(const Product& p, int size) : product_(&p), size_(size) {}
     const Product& product() const { return *product_; }
+    int size() const { return size_; }
+    int defects() const { return defects_; }
     int goodUnits() const { return size_ - defects_; }
     void markDefects(int count) {
         if (count < 0 || count > goodUnits()) throw InvalidDataException("неверное число брака");
@@ -121,6 +124,8 @@ public:
         produced_ = planned_;
         return ProductBatch(bom_->product(), remaining);
     }
+    int planned() const { return planned_; }
+    int produced() const { return produced_; }
     double progress() const { return 100.0 * produced_ / planned_; }
 };
 

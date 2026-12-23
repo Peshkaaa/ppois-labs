@@ -89,6 +89,7 @@ class ProtectiveGear {
 public:
     ProtectiveGear(const std::string& kind, int wear) : kind_(kind), wearLeft_(wear) {}
     const std::string& kind() const { return kind_; }
+    int wearLeft() const { return wearLeft_; }
     void use() {
         if (wearLeft_ == 0) throw SafetyViolationException("СИЗ изношено: " + kind_);
         --wearLeft_;

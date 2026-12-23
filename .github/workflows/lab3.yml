@@ -1,0 +1,55 @@
+name: lab3
+
+on:
+  pull_request:
+    paths: ["lab3/**", ".github/workflows/lab3.yml"]
+  push:
+    branches: [main]
+    tags: ["lab3-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ cppcheck
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build -j
+      - name: Smoke test console
+        run: printf '0\n' | ./build/bin/factory
+      - name: Static analysis (cppcheck)
+        run: >
+          cppcheck --std=c++17 --enable=warning,style,performance,portability
+          --error-exitcode=1 --inline-suppr --suppress=missingIncludeSystem
+          --suppress=unusedFunction --suppress=useStlAlgorithm -Iinclude src
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/lab3-v')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release artifact
+        run: |
+          sudo apt-get update && sudo apt-get install -y cmake g++
+          cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-release -j
+          tar -czf factory-linux-x86_64.tar.gz -C build-release/bin factory
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          files: lab3/factory-linux-x86_64.tar.gz

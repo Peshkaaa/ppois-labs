@@ -74,6 +74,7 @@ class Warehouse {
 public:
     Warehouse(const std::string& name, int cellCount, int cellCapacity)
         : name_(name), cells_(cellCount, StorageCell(cellCapacity)) {}
+    const std::string& name() const { return name_; }
     int stockOf(const std::string& code) const {
         int total = 0;
         for (const auto& c : cells_) total += c.quantityOf(code);

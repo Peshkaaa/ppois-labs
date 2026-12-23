@@ -92,6 +92,9 @@ class SparePart {
     int minStock_ = 2;
 public:
     SparePart(const std::string& number, int stock, double price) : partNumber_(number), inStock_(stock), price_(price) {}
+    const std::string& partNumber() const { return partNumber_; }
+    int stock() const { return inStock_; }
+    double price() const { return price_; }
     double consume(int qty) {
         if (qty > inStock_) throw InsufficientStockException("нет запчасти " + partNumber_);
         inStock_ -= qty;
@@ -122,6 +125,7 @@ public:
         closed_ = true;
         return partsCost_;
     }
+    bool isClosed() const { return closed_; }
     void describeIssue(const std::string& text) {
         if (text.empty()) throw InvalidDataException("пустое описание неисправности");
         issue_ = text;

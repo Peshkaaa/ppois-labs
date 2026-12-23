@@ -88,6 +88,8 @@ public:
         if (start < 0 || end > 24 || start >= end) throw InvalidDataException("неверное время смены");
     }
     const std::string& title() const { return title_; }
+    int startHour() const { return startHour_; }
+    int endHour() const { return endHour_; }
     bool contains(const Employee& e) const {
         return std::find(members_.begin(), members_.end(), &e) != members_.end();
     }

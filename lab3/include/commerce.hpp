@@ -38,6 +38,9 @@ class Supplier {
     int lateDeliveries_ = 0;
 public:
     Supplier(const std::string& name, BankAccount& account) : name_(name), account_(&account) {}
+    const std::string& name() const { return name_; }
+    double rating() const { return rating_; }
+    int lateDeliveries() const { return lateDeliveries_; }
     BankAccount& account() const { return *account_; }
     void rate(double score) {
         if (score < 0 || score > 5) throw InvalidDataException("оценка от 0 до 5");
@@ -82,6 +85,9 @@ class Customer {
     double totalSpent_ = 0;
 public:
     Customer(const std::string& name, BankAccount& account) : name_(name), account_(&account) {}
+    const std::string& name() const { return name_; }
+    int completedOrders() const { return completedOrders_; }
+    double totalSpent() const { return totalSpent_; }
     BankAccount& account() const { return *account_; }
     void registerPurchase() { ++completedOrders_; }
     double discount() const { return completedOrders_ >= 5 ? 0.05 : 0.0; }
