@@ -1,63 +1,45 @@
-# Лабораторная работа №2 — «Гостиница»
+# Лабораторная работа №2. Гостиница
 
-Крупный ООП-проект на C++20: модель гостиницы (номера, бронирование, заселение и
-выселение, счета и платежи, персонал, ресторан, парковка, спа, конференц-залы).
+Объектная модель гостиницы на C++17: номера и этажи, бронирование и заселение, счета и платежи, персонал, ресторан, парковка, конференц-залы, спа, отзывы и хозяйственная служба.
 
-## Сборка, тесты, запуск
-
-```bash
-make            # сборка консольного приложения -> build/hotel_cli
-make test       # сборка и запуск unit-тестов
-./build/hotel_cli
-```
-
-Или через CMake:
+## Сборка и запуск
 
 ```bash
-cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release
-cmake --build build-cmake
-ctest --test-dir build-cmake --output-on-failure
+cmake -S . -B build
+cmake --build build
+./build/hotel
 ```
 
-## Структура
+Без CMake: `g++ -std=c++17 -Iinclude src/main.cpp -o hotel`
 
-- `include/hotel/*.hpp` — объявления классов (интерфейс), `src/*.cpp` — реализации;
-- `cli/` — консольное меню (`ConsoleMenu`), отделено от предметной области и принимает
-  потоки ввода/вывода, поэтому покрывается тестами; `app/main.cpp` — точка входа;
-- `tests/` — unit-тесты на собственном мини-фреймворке (без внешних зависимостей);
-- `tools/gen_readme.py` — генератор этого файла (цифры считаются из заголовков).
+## Статистика
 
-## Соответствие требованиям
-
-| Требование | Нужно | Есть |
+| Показатель | Значение | Требование |
 |---|---|---|
-| Классы | ≥ 50 | 55 |
-| Поля | ≥ 150 | 177 |
-| Поведения (методы с логикой, без get/set и inline-доступа) | ≥ 100 | 194 |
-| Ассоциации (класс как поле или параметр метода) | ≥ 30 | 106 |
-| Собственные исключения | ≥ 12 | 15 |
+| Классы (без исключений) | 55 | 50 |
+| Поля | 177 | 150 |
+| Поведения (без конструкторов и геттеров) | 196 | 100 |
+| Ассоциации | 109 | 30 |
+| Классы исключений | 15 | 12 |
 
-## Сводная таблица классов
+## Сводная таблица
 
-Формат: `Класс | число полей | число методов | связанные классы`.
-
-
-| Класс | Поля | Методы | Ассоциации (связанные классы) |
+| Класс | Поля | Методы | Ассоциации |
 |---|---|---|---|
 | Address | 4 | 2 | — |
-| Amenity | 2 | 3 | Money |
+| Amenity | 2 | 2 | Money |
 | Bed | 2 | 2 | — |
 | CancellationPolicy | 2 | 2 | Date, Money |
-| CheckInRecord | 3 | 2 | Date, KeyCard, Receptionist, Reservation |
+| CheckInRecord | 3 | 2 | Date, KeyCard, Receptionist, Reservation, Room |
 | CheckOutRecord | 3 | 4 | Date, Money, Reservation |
-| CleaningTask | 3 | 1 | Housekeeper, Room |
-| Complaint | 5 | 3 | Guest, Manager, Money |
+| CleaningTask | 3 | 2 | Housekeeper, Room |
+| Complaint | 5 | 4 | Guest, Manager, Money |
 | ConferenceBooking | 4 | 2 | ConferenceHall, DateRange, Guest, Money |
 | ConferenceHall | 3 | 2 | Money |
 | ContactInfo | 2 | 3 | — |
 | Date | 1 | 5 | — |
 | DateRange | 2 | 3 | Date |
-| Deposit | 3 | 2 | Invoice, Money, Reservation |
+| Deposit | 3 | 2 | Invoice, Money, Payment, Reservation |
 | Employee | 5 | 5 | Date, Money |
 | Floor | 2 | 4 | Room |
 | Guest | 4 | 5 | LoyaltyCard, PassportData |
@@ -75,9 +57,9 @@ ctest --test-dir build-cmake --output-on-failure
 | MenuItem | 4 | 3 | Money, TaxRule |
 | Money | 1 | 7 | — |
 | Notification | 3 | 2 | Guest |
-| OccupancyReport | 2 | 3 | Date, Hotel, Money |
+| OccupancyReport | 2 | 3 | Date, Hotel, Money, Reservation |
 | Parking | 2 | 4 | Money, ParkingSpot |
-| ParkingSpot | 3 | 2 | — |
+| ParkingSpot | 3 | 3 | — |
 | PassportData | 3 | 3 | Date |
 | Payment | 4 | 2 | Money |
 | Person | 4 | 4 | ContactInfo |
@@ -87,7 +69,7 @@ ctest --test-dir build-cmake --output-on-failure
 | Reservation | 6 | 8 | CancellationPolicy, Date, DateRange, Guest, Money, Room |
 | Restaurant | 3 | 4 | Menu, Table |
 | Review | 4 | 2 | Date, Guest |
-| Room | 4 | 7 | Money, RoomType |
+| Room | 4 | 6 | Money, RoomType |
 | RoomServiceOrder | 4 | 5 | InvoiceItem, MenuItem, Money, Room, Waiter |
 | RoomType | 5 | 7 | Amenity, Bed, Money |
 | SeasonalRate | 3 | 3 | Date, DateRange, Money |
@@ -98,354 +80,468 @@ ctest --test-dir build-cmake --output-on-failure
 | Table | 3 | 3 | — |
 | TaxRule | 2 | 2 | Money |
 | Technician | 2 | 2 | — |
-| Waiter | 2 | 3 | Money |
+| Waiter | 2 | 4 | Money |
 
-## Подробное описание классов
-
-### TaxRule
-- модуль: `billing`
-- поля: `name`, `ratePercent`
-- методы: `taxFor`, `withTax`
-- ассоциации: Money
-
-### InvoiceItem
-- модуль: `billing`
-- поля: `description`, `unitPrice`, `quantity`
-- методы: `total`, `increaseQuantity`
-- ассоциации: Money
-
-### Payment
-- модуль: `billing`
-- поля: `paymentId`, `amount`, `method`, `paid`
-- методы: `process`, `methodName`
-- ассоциации: Money
-
-### Invoice
-- модуль: `billing`
-- поля: `invoiceId`, `guest`, `items`, `payments`, `taxRule`
-- методы: `addItem`, `subtotal`, `taxAmount`, `total`, `addPayment`, `paidAmount`, `balanceDue`, `isSettled`
-- ассоциации: Guest, InvoiceItem, Money, Payment, TaxRule
-
-### Deposit
-- модуль: `billing`
-- поля: `reservation`, `amount`, `held`
-- методы: `applyToInvoice`, `release`
-- ассоциации: Invoice, Money, Reservation
-
-### Refund
-- модуль: `billing`
-- поля: `payment`, `amount`, `reason`
-- методы: `isFull`, `remainder`
-- ассоциации: Money, Payment
-
-### CancellationPolicy
-- модуль: `booking`
-- поля: `freeCancelDays`, `penaltyPercent`
-- методы: `isFreeCancel`, `penaltyFor`
-- ассоциации: Date, Money
-
-### PromoCode
-- модуль: `booking`
-- поля: `code`, `discountPercent`, `validity`, `usesLeft`
-- методы: `isValidOn`, `discountFor`, `redeem`
-- ассоциации: Date, DateRange, Money
-
-### SeasonalRate
-- модуль: `booking`
-- поля: `name`, `period`, `multiplierPercent`
-- методы: `appliesOn`, `adjust`, `applyIfActive`
-- ассоциации: Date, DateRange, Money
-
-### Reservation
-- модуль: `booking`
-- поля: `id`, `guest`, `room`, `stay`, `status`, `guestCount`
-- методы: `confirm`, `checkIn`, `checkOut`, `cancel`, `totalCost`, `isActive`, `overlapsWith`, `statusName`
-- ассоциации: CancellationPolicy, Date, DateRange, Guest, Money, Room
-
-### CheckInRecord
-- модуль: `booking`
-- поля: `reservation`, `receptionist`, `date`
-- методы: `verifyDocuments`, `performCheckIn`
-- ассоциации: Date, KeyCard, Receptionist, Reservation
-
-### CheckOutRecord
-- модуль: `booking`
-- поля: `reservation`, `date`, `extraCharges`
-- методы: `addExtraCharge`, `finalAmount`, `wasLate`, `performCheckOut`
-- ассоциации: Date, Money, Reservation
+## Описание классов
 
 ### Money
-- модуль: `common`
-- поля: `cents`
-- методы: `add`, `subtract`, `multiply`, `percentOf`, `isZero`, `isNegative`, `format`
-- ассоциации: —
+
+Денежная сумма в центах (`include/common.hpp`).
+
+- Поля: `cents_`
+- Методы: `add()`, `subtract()`, `multiply()`, `percentOf()`, `isZero()`, `isNegative()`, `format()`
+- Ассоциации: —
 
 ### Date
-- модуль: `common`
-- поля: `dayNumber`
-- методы: `plusDays`, `daysTo`, `isBefore`, `isAfter`, `label`
-- ассоциации: —
+
+День, пронумерованный от начала работы системы (`include/common.hpp`).
+
+- Поля: `dayNumber_`
+- Методы: `plusDays()`, `daysTo()`, `isBefore()`, `isAfter()`, `label()`
+- Ассоциации: —
 
 ### DateRange
-- модуль: `common`
-- поля: `start`, `end`
-- методы: `nights`, `overlaps`, `contains`
-- ассоциации: Date
+
+Период проживания или брони [start, end) (`include/common.hpp`).
+
+- Поля: `start_`, `end_`
+- Методы: `nights()`, `overlaps()`, `contains()`
+- Ассоциации: Date
 
 ### Address
-- модуль: `common`
-- поля: `street`, `city`, `country`, `postalCode`
-- методы: `formatted`, `sameCity`
-- ассоциации: —
+
+Адрес гостиницы (`include/common.hpp`).
+
+- Поля: `street_`, `city_`, `country_`, `postalCode_`
+- Методы: `formatted()`, `sameCity()`
+- Ассоциации: —
 
 ### ContactInfo
-- модуль: `common`
-- поля: `phone`, `email`
-- методы: `emailDomain`, `maskedPhone`, `sameEmailDomain`
-- ассоциации: —
 
-### MenuItem
-- модуль: `dining`
-- поля: `name`, `price`, `category`, `available`
-- методы: `markUnavailable`, `markAvailable`, `priceWithTax`
-- ассоциации: Money, TaxRule
+Контактные данные человека (`include/common.hpp`).
 
-### Menu
-- модуль: `dining`
-- поля: `title`, `items`
-- методы: `addItem`, `findItem`, `availableItems`, `averagePrice`
-- ассоциации: MenuItem, Money
-
-### Table
-- модуль: `dining`
-- поля: `number`, `seats`, `reserved`
-- методы: `fits`, `reserve`, `release`
-- ассоциации: —
-
-### Restaurant
-- модуль: `dining`
-- поля: `name`, `menu`, `tables`
-- методы: `addTable`, `seatParty`, `freeTableCount`, `largestTable`
-- ассоциации: Menu, Table
-
-### Waiter (наследует `Employee`)
-- модуль: `dining`
-- поля: `assignedTables`, `tips`
-- методы: `assignTable`, `addTip`, `servesTable`
-- ассоциации: Money
-
-### RoomServiceOrder
-- модуль: `dining`
-- поля: `room`, `items`, `waiter`, `delivered`
-- методы: `addItem`, `total`, `assignWaiter`, `deliver`, `toInvoiceItem`
-- ассоциации: InvoiceItem, MenuItem, Money, Room, Waiter
-
-### ParkingSpot
-- модуль: `facilities`
-- поля: `number`, `occupied`, `plate`
-- методы: `park`, `leave`
-- ассоциации: —
-
-### Parking
-- модуль: `facilities`
-- поля: `spots`, `dailyFee`
-- методы: `addSpot`, `freeSpots`, `parkCar`, `feeForDays`
-- ассоциации: Money, ParkingSpot
-
-### ConferenceHall
-- модуль: `facilities`
-- поля: `name`, `capacity`, `hourlyRate`
-- методы: `fits`, `costForHours`
-- ассоциации: Money
-
-### ConferenceBooking
-- модуль: `facilities`
-- поля: `hall`, `organizer`, `period`, `attendees`
-- методы: `totalCost`, `conflictsWith`
-- ассоциации: ConferenceHall, DateRange, Guest, Money
-
-### SpaTreatment
-- модуль: `facilities`
-- поля: `name`, `durationMinutes`, `price`
-- методы: `priceForGuest`, `endMinute`
-- ассоциации: Guest, Money
-
-### SpaBooking
-- модуль: `facilities`
-- поля: `treatment`, `guest`, `startMinute`
-- методы: `endMinute`, `overlaps`, `cost`
-- ассоциации: Guest, Money, SpaTreatment
-
-### ShuttleTransfer
-- модуль: `facilities`
-- поля: `guest`, `destination`, `price`, `confirmed`
-- методы: `confirm`, `cancel`, `toInvoiceItem`
-- ассоциации: Guest, InvoiceItem, Money
-
-### Review
-- модуль: `feedback`
-- поля: `guest`, `rating`, `text`, `date`
-- методы: `isPositive`, `summary`
-- ассоциации: Date, Guest
-
-### Notification
-- модуль: `feedback`
-- поля: `recipient`, `message`, `sent`
-- методы: `send`, `preview`
-- ассоциации: Guest
-
-### Complaint
-- модуль: `feedback`
-- поля: `guest`, `description`, `resolved`, `compensation`, `manager`
-- методы: `escalateTo`, `needsEscalation`, `resolve`
-- ассоциации: Guest, Manager, Money
-
-### ShiftSchedule
-- модуль: `hotel`
-- поля: `maxShifts`, `days`
-- методы: `assign`, `shiftsOf`, `isWorking`, `cancel`
-- ассоциации: Date, Employee
-
-### Hotel
-- модуль: `hotel`
-- поля: `name`, `address`, `policy`, `floors`, `guests`, `reservations`, `nextReservationId`
-- методы: `addFloor`, `registerGuest`, `findGuest`, `allRooms`, `findRoom`, `isRoomFree`, `findFreeRoom`, `book`, `findReservation`, `cancelReservation`, `roomCount`
-- ассоциации: Address, CancellationPolicy, Date, DateRange, Floor, Guest, Money, Reservation, Room
-
-### OccupancyReport
-- модуль: `hotel`
-- поля: `hotel`, `date`
-- методы: `bookedRooms`, `occupancyPercent`, `expectedRevenue`
-- ассоциации: Date, Hotel, Money
-
-### InventoryItem
-- модуль: `housekeeping`
-- поля: `name`, `quantity`, `minimumLevel`
-- методы: `consume`, `restock`, `needsRestock`
-- ассоциации: —
-
-### Housekeeper (наследует `Employee`)
-- модуль: `housekeeping`
-- поля: `assignedFloor`, `tasksDone`
-- методы: `assignFloor`, `recordCompletedTask`, `isAssignedTo`
-- ассоциации: —
-
-### CleaningTask
-- модуль: `housekeeping`
-- поля: `room`, `housekeeper`, `done`
-- методы: `complete`
-- ассоциации: Housekeeper, Room
-
-### Technician (наследует `Employee`)
-- модуль: `housekeeping`
-- поля: `specialty`, `requestsClosed`
-- методы: `canHandle`, `recordClosedRequest`
-- ассоциации: —
-
-### MaintenanceRequest
-- модуль: `housekeeping`
-- поля: `id`, `room`, `description`, `technician`, `resolved`, `cost`
-- методы: `assign`, `resolve`
-- ассоциации: Money, Room, Technician
-
-### LostItem
-- модуль: `housekeeping`
-- поля: `description`, `foundInRoom`, `foundDate`, `claimed`
-- методы: `claim`, `daysStored`, `isExpired`
-- ассоциации: Date, Room
+- Поля: `phone_`, `email_`
+- Методы: `emailDomain()`, `maskedPhone()`, `sameEmailDomain()`
+- Ассоциации: —
 
 ### Person
-- модуль: `people`
-- поля: `firstName`, `lastName`, `age`, `contact`
-- методы: `fullName`, `isAdult`, `initials`, `describe`
-- ассоциации: ContactInfo
+
+Человек с именем и контактами (`include/people.hpp`).
+
+- Поля: `firstName_`, `lastName_`, `age_`, `contact_`
+- Методы: `fullName()`, `isAdult()`, `initials()`, `describe()`
+- Ассоциации: ContactInfo
 
 ### PassportData
-- модуль: `people`
-- поля: `number`, `country`, `expiry`
-- методы: `isExpiredOn`, `ensureValidOn`, `maskedNumber`
-- ассоциации: Date
+
+Паспортные данные гостя (`include/people.hpp`).
+
+- Поля: `number_`, `country_`, `expiry_`
+- Методы: `isExpiredOn()`, `ensureValidOn()`, `maskedNumber()`
+- Ассоциации: Date
 
 ### LoyaltyCard
-- модуль: `people`
-- поля: `cardNumber`, `points`, `tier`
-- методы: `earnPoints`, `redeemPoints`, `discountPercent`, `tierName`
-- ассоциации: —
+
+Карта лояльности с баллами и скидкой (`include/people.hpp`).
+
+- Поля: `cardNumber_`, `points_`, `tier_`
+- Методы: `earnPoints()`, `redeemPoints()`, `discountPercent()`, `tierName()`
+- Ассоциации: —
 
 ### Guest (наследует `Person`)
-- модуль: `people`
-- поля: `guestId`, `passport`, `loyaltyCard`, `preferences`
-- методы: `addPreference`, `hasPreference`, `isVip`, `earnPointsForStay`, `describe`
-- ассоциации: LoyaltyCard, PassportData
+
+Гость гостиницы (`include/people.hpp`).
+
+- Поля: `guestId_`, `passport_`, `loyaltyCard_`, `preferences_`
+- Методы: `addPreference()`, `hasPreference()`, `isVip()`, `earnPointsForStay()`, `describe()`
+- Ассоциации: LoyaltyCard, PassportData
 
 ### Employee (наследует `Person`)
-- модуль: `people`
-- поля: `employeeId`, `position`, `salary`, `hireDate`, `onDuty`
-- методы: `raiseSalary`, `startShift`, `endShift`, `daysEmployed`, `describe`
-- ассоциации: Date, Money
+
+Сотрудник гостиницы (`include/people.hpp`).
+
+- Поля: `employeeId_`, `position_`, `salary_`, `hireDate_`, `onDuty_`
+- Методы: `raiseSalary()`, `startShift()`, `endShift()`, `daysEmployed()`, `describe()`
+- Ассоциации: Date, Money
 
 ### Receptionist (наследует `Employee`)
-- модуль: `people`
-- поля: `languages`, `deskNumber`
-- методы: `speaksLanguage`, `addLanguage`, `assignDesk`
-- ассоциации: —
+
+Администратор стойки регистрации (`include/people.hpp`).
+
+- Поля: `languages_`, `deskNumber_`
+- Методы: `speaksLanguage()`, `addLanguage()`, `assignDesk()`
+- Ассоциации: —
 
 ### Manager (наследует `Employee`)
-- модуль: `people`
-- поля: `department`, `bonusBudget`, `subordinates`
-- методы: `addSubordinate`, `teamSize`, `manages`, `awardBonus`
-- ассоциации: Money
+
+Менеджер с подчинёнными и бюджетом на бонусы (`include/people.hpp`).
+
+- Поля: `department_`, `bonusBudget_`, `subordinates_`
+- Методы: `addSubordinate()`, `teamSize()`, `manages()`, `awardBonus()`
+- Ассоциации: Money
 
 ### Amenity
-- модуль: `rooms`
-- поля: `name`, `dailyCharge`
-- методы: `isComplimentary`, `chargeForNights`, `describe`
-- ассоциации: Money
+
+Удобство номера (завтрак, Wi-Fi, ...) (`include/rooms.hpp`).
+
+- Поля: `name_`, `dailyCharge_`
+- Методы: `chargeForNights()`, `describe()`
+- Ассоциации: Money
 
 ### Bed
-- модуль: `rooms`
-- поля: `kind`, `capacity`
-- методы: `fitsGuests`, `kindName`
-- ассоциации: —
+
+Кровать в номере (`include/rooms.hpp`).
+
+- Поля: `kind_`, `capacity_`
+- Методы: `fitsGuests()`, `kindName()`
+- Ассоциации: —
 
 ### RoomType
-- модуль: `rooms`
-- поля: `name`, `capacity`, `baseRate`, `beds`, `amenities`
-- методы: `addBed`, `addAmenity`, `totalBedCapacity`, `amenitiesDailyCost`, `hasAmenity`, `canHost`, `nightlyRate`
-- ассоциации: Amenity, Bed, Money
+
+Категория номера (`include/rooms.hpp`).
+
+- Поля: `name_`, `capacity_`, `baseRate_`, `beds_`, `amenities_`
+- Методы: `addBed()`, `addAmenity()`, `totalBedCapacity()`, `amenitiesDailyCost()`, `hasAmenity()`, `canHost()`, `nightlyRate()`
+- Ассоциации: Amenity, Bed, Money
 
 ### Room
-- модуль: `rooms`
-- поля: `number`, `floor`, `type`, `status`
-- методы: `isAvailable`, `occupy`, `release`, `markAvailable`, `sendToMaintenance`, `ratePerNight`, `statusName`
-- ассоциации: Money, RoomType
+
+Гостиничный номер (`include/rooms.hpp`).
+
+- Поля: `number_`, `floor_`, `type_`, `status_`
+- Методы: `isAvailable()`, `occupy()`, `release()`, `markAvailable()`, `sendToMaintenance()`, `statusName()`
+- Ассоциации: Money, RoomType
 
 ### Floor
-- модуль: `rooms`
-- поля: `number`, `rooms`
-- методы: `addRoom`, `findRoom`, `availableRooms`, `occupiedCount`
-- ассоциации: Room
+
+Этаж с номерами (`include/rooms.hpp`).
+
+- Поля: `number_`, `rooms_`
+- Методы: `addRoom()`, `findRoom()`, `availableRooms()`, `occupiedCount()`
+- Ассоциации: Room
 
 ### KeyCard
-- модуль: `rooms`
-- поля: `cardId`, `room`, `validity`, `active`
-- методы: `isValidOn`, `opens`, `deactivate`, `extend`
-- ассоциации: Date, DateRange, Room
+
+Электронный ключ от номера (`include/rooms.hpp`).
+
+- Поля: `cardId_`, `room_`, `validity_`, `active_`
+- Методы: `isValidOn()`, `opens()`, `deactivate()`, `extend()`
+- Ассоциации: Date, DateRange, Room
+
+### CancellationPolicy
+
+Правила отмены брони (`include/booking.hpp`).
+
+- Поля: `freeCancelDays_`, `penaltyPercent_`
+- Методы: `isFreeCancel()`, `penaltyFor()`
+- Ассоциации: Date, Money
+
+### PromoCode
+
+Промокод на скидку (`include/booking.hpp`).
+
+- Поля: `code_`, `discountPercent_`, `validity_`, `usesLeft_`
+- Методы: `isValidOn()`, `discountFor()`, `redeem()`
+- Ассоциации: Date, DateRange, Money
+
+### SeasonalRate
+
+Сезонная надбавка к тарифу (`include/booking.hpp`).
+
+- Поля: `name_`, `period_`, `multiplierPercent_`
+- Методы: `appliesOn()`, `adjust()`, `applyIfActive()`
+- Ассоциации: Date, DateRange, Money
+
+### Reservation
+
+Бронирование номера (`include/booking.hpp`).
+
+- Поля: `id_`, `guest_`, `room_`, `stay_`, `status_`, `guestCount_`
+- Методы: `confirm()`, `checkIn()`, `checkOut()`, `cancel()`, `totalCost()`, `isActive()`, `overlapsWith()`, `statusName()`
+- Ассоциации: CancellationPolicy, Date, DateRange, Guest, Money, Room
+
+### CheckInRecord
+
+Запись о заселении (`include/booking.hpp`).
+
+- Поля: `reservation_`, `receptionist_`, `date_`
+- Методы: `verifyDocuments()`, `performCheckIn()`
+- Ассоциации: Date, KeyCard, Receptionist, Reservation, Room
+
+### CheckOutRecord
+
+Запись о выселении (`include/booking.hpp`).
+
+- Поля: `reservation_`, `date_`, `extraCharges_`
+- Методы: `addExtraCharge()`, `finalAmount()`, `wasLate()`, `performCheckOut()`
+- Ассоциации: Date, Money, Reservation
+
+### TaxRule
+
+Налоговое правило (`include/billing.hpp`).
+
+- Поля: `name_`, `ratePercent_`
+- Методы: `taxFor()`, `withTax()`
+- Ассоциации: Money
+
+### InvoiceItem
+
+Строка счёта (`include/billing.hpp`).
+
+- Поля: `description_`, `unitPrice_`, `quantity_`
+- Методы: `total()`, `increaseQuantity()`
+- Ассоциации: Money
+
+### Payment
+
+Платёж по счёту (`include/billing.hpp`).
+
+- Поля: `paymentId_`, `amount_`, `method_`, `paid_`
+- Методы: `process()`, `methodName()`
+- Ассоциации: Money
+
+### Invoice
+
+Счёт гостю (`include/billing.hpp`).
+
+- Поля: `invoiceId_`, `guest_`, `items_`, `payments_`, `taxRule_`
+- Методы: `addItem()`, `subtotal()`, `taxAmount()`, `total()`, `addPayment()`, `paidAmount()`, `balanceDue()`, `isSettled()`
+- Ассоциации: Guest, InvoiceItem, Money, Payment, TaxRule
+
+### Deposit
+
+Депозит по брони (`include/billing.hpp`).
+
+- Поля: `reservation_`, `amount_`, `held_`
+- Методы: `applyToInvoice()`, `release()`
+- Ассоциации: Invoice, Money, Payment, Reservation
+
+### Refund
+
+Возврат платежа (`include/billing.hpp`).
+
+- Поля: `payment_`, `amount_`, `reason_`
+- Методы: `isFull()`, `remainder()`
+- Ассоциации: Money, Payment
+
+### ShiftSchedule
+
+График смен сотрудников (`include/hotel.hpp`).
+
+- Поля: `maxShifts_`, `days_`
+- Методы: `assign()`, `shiftsOf()`, `isWorking()`, `cancel()`
+- Ассоциации: Date, Employee
+
+### Hotel
+
+Гостиница: этажи, гости, брони (`include/hotel.hpp`).
+
+- Поля: `name_`, `address_`, `policy_`, `floors_`, `guests_`, `reservations_`, `nextReservationId_`
+- Методы: `addFloor()`, `registerGuest()`, `findGuest()`, `allRooms()`, `findRoom()`, `isRoomFree()`, `findFreeRoom()`, `book()`, `findReservation()`, `cancelReservation()`, `roomCount()`
+- Ассоциации: Address, CancellationPolicy, Date, DateRange, Floor, Guest, Money, Reservation, Room
+
+### OccupancyReport
+
+Отчёт о загрузке гостиницы (`include/hotel.hpp`).
+
+- Поля: `hotel_`, `date_`
+- Методы: `bookedRooms()`, `occupancyPercent()`, `expectedRevenue()`
+- Ассоциации: Date, Hotel, Money, Reservation
+
+### MenuItem
+
+Блюдо в меню ресторана (`include/dining.hpp`).
+
+- Поля: `name_`, `price_`, `category_`, `available_`
+- Методы: `markUnavailable()`, `markAvailable()`, `priceWithTax()`
+- Ассоциации: Money, TaxRule
+
+### Menu
+
+Меню ресторана (`include/dining.hpp`).
+
+- Поля: `title_`, `items_`
+- Методы: `addItem()`, `findItem()`, `availableItems()`, `averagePrice()`
+- Ассоциации: MenuItem, Money
+
+### Table
+
+Столик в ресторане (`include/dining.hpp`).
+
+- Поля: `number_`, `seats_`, `reserved_`
+- Методы: `fits()`, `reserve()`, `release()`
+- Ассоциации: —
+
+### Restaurant
+
+Ресторан гостиницы (`include/dining.hpp`).
+
+- Поля: `name_`, `menu_`, `tables_`
+- Методы: `addTable()`, `seatParty()`, `freeTableCount()`, `largestTable()`
+- Ассоциации: Menu, Table
+
+### Waiter (наследует `Employee`)
+
+Официант (`include/dining.hpp`).
+
+- Поля: `assignedTables_`, `tips_`
+- Методы: `assignTable()`, `addTip()`, `servesTable()`, `calculatePay()`
+- Ассоциации: Money
+
+### RoomServiceOrder
+
+Заказ еды в номер (`include/dining.hpp`).
+
+- Поля: `room_`, `items_`, `waiter_`, `delivered_`
+- Методы: `addItem()`, `total()`, `assignWaiter()`, `deliver()`, `toInvoiceItem()`
+- Ассоциации: InvoiceItem, MenuItem, Money, Room, Waiter
+
+### ParkingSpot
+
+Парковочное место (`include/facilities.hpp`).
+
+- Поля: `number_`, `occupied_`, `plate_`
+- Методы: `isFree()`, `park()`, `leave()`
+- Ассоциации: —
+
+### Parking
+
+Парковка гостиницы (`include/facilities.hpp`).
+
+- Поля: `spots_`, `dailyFee_`
+- Методы: `addSpot()`, `freeSpots()`, `parkCar()`, `feeForDays()`
+- Ассоциации: Money, ParkingSpot
+
+### ConferenceHall
+
+Конференц-зал (`include/facilities.hpp`).
+
+- Поля: `name_`, `capacity_`, `hourlyRate_`
+- Методы: `fits()`, `costForHours()`
+- Ассоциации: Money
+
+### ConferenceBooking
+
+Бронирование конференц-зала (`include/facilities.hpp`).
+
+- Поля: `hall_`, `organizer_`, `period_`, `attendees_`
+- Методы: `totalCost()`, `conflictsWith()`
+- Ассоциации: ConferenceHall, DateRange, Guest, Money
+
+### SpaTreatment
+
+Спа-процедура (`include/facilities.hpp`).
+
+- Поля: `name_`, `durationMinutes_`, `price_`
+- Методы: `priceForGuest()`, `endMinute()`
+- Ассоциации: Guest, Money
+
+### SpaBooking
+
+Запись на спа-процедуру (`include/facilities.hpp`).
+
+- Поля: `treatment_`, `guest_`, `startMinute_`
+- Методы: `endMinute()`, `overlaps()`, `cost()`
+- Ассоциации: Guest, Money, SpaTreatment
+
+### ShuttleTransfer
+
+Трансфер из аэропорта (`include/facilities.hpp`).
+
+- Поля: `guest_`, `destination_`, `price_`, `confirmed_`
+- Методы: `confirm()`, `cancel()`, `toInvoiceItem()`
+- Ассоциации: Guest, InvoiceItem, Money
+
+### Review
+
+Отзыв гостя (`include/feedback.hpp`).
+
+- Поля: `guest_`, `rating_`, `text_`, `date_`
+- Методы: `isPositive()`, `summary()`
+- Ассоциации: Date, Guest
+
+### Notification
+
+Уведомление гостю (`include/feedback.hpp`).
+
+- Поля: `recipient_`, `message_`, `sent_`
+- Методы: `send()`, `preview()`
+- Ассоциации: Guest
+
+### Complaint
+
+Жалоба гостя (`include/feedback.hpp`).
+
+- Поля: `guest_`, `description_`, `resolved_`, `compensation_`, `manager_`
+- Методы: `isOpen()`, `needsEscalation()`, `escalateTo()`, `resolve()`
+- Ассоциации: Guest, Manager, Money
+
+### InventoryItem
+
+Расходный материал (мыло, полотенца, ...) (`include/housekeeping.hpp`).
+
+- Поля: `name_`, `quantity_`, `minimumLevel_`
+- Методы: `consume()`, `restock()`, `needsRestock()`
+- Ассоциации: —
+
+### Housekeeper (наследует `Employee`)
+
+Горничная (`include/housekeeping.hpp`).
+
+- Поля: `assignedFloor_`, `tasksDone_`
+- Методы: `assignFloor()`, `recordCompletedTask()`, `isAssignedTo()`
+- Ассоциации: —
+
+### CleaningTask
+
+Задача на уборку номера (`include/housekeeping.hpp`).
+
+- Поля: `room_`, `housekeeper_`, `done_`
+- Методы: `reassign()`, `complete()`
+- Ассоциации: Housekeeper, Room
+
+### Technician (наследует `Employee`)
+
+Техник по обслуживанию (`include/housekeeping.hpp`).
+
+- Поля: `specialty_`, `requestsClosed_`
+- Методы: `canHandle()`, `recordClosedRequest()`
+- Ассоциации: —
+
+### MaintenanceRequest
+
+Заявка на ремонт (`include/housekeeping.hpp`).
+
+- Поля: `id_`, `room_`, `description_`, `technician_`, `resolved_`, `cost_`
+- Методы: `assign()`, `resolve()`
+- Ассоциации: Money, Room, Technician
+
+### LostItem
+
+Забытая вещь (`include/housekeeping.hpp`).
+
+- Поля: `description_`, `foundInRoom_`, `foundDate_`, `claimed_`
+- Методы: `claim()`, `daysStored()`, `isExpired()`
+- Ассоциации: Date, Room
 
 ## Исключения
 
-- `HotelException` ← `std`
-- `InvalidDataException` ← `HotelException`
-- `InvalidDateRangeException` ← `HotelException`
-- `RoomNotAvailableException` ← `HotelException`
-- `RoomNotFoundException` ← `HotelException`
-- `ReservationNotFoundException` ← `HotelException`
-- `GuestNotFoundException` ← `HotelException`
-- `InsufficientFundsException` ← `HotelException`
-- `InvalidPaymentException` ← `HotelException`
-- `CapacityExceededException` ← `HotelException`
-- `InvalidStatusTransitionException` ← `HotelException`
-- `CancellationNotAllowedException` ← `HotelException`
-- `InvalidPromoCodeException` ← `HotelException`
-- `EmployeeNotAvailableException` ← `HotelException`
-- `ExpiredDocumentException` ← `HotelException`
+Все наследуются от `HotelException` (сам он наследует `std::runtime_error`), файл `include/exceptions.hpp`.
+
+| Исключение | Когда возникает |
+|---|---|
+| HotelException | базовое исключение системы |
+| InvalidDataException | некорректные входные данные |
+| InvalidDateRangeException | неверный диапазон дат |
+| RoomNotAvailableException | номер недоступен |
+| RoomNotFoundException | номер не найден |
+| ReservationNotFoundException | бронь не найдена |
+| GuestNotFoundException | гость не найден |
+| InsufficientFundsException | недостаточно средств или бюджета |
+| InvalidPaymentException | некорректная оплата, возврат или депозит |
+| CapacityExceededException | превышена вместимость номера, столика или зала |
+| InvalidStatusTransitionException | недопустимое изменение состояния |
+| CancellationNotAllowedException | бронь нельзя отменить |
+| InvalidPromoCodeException | промокод недействителен |
+| EmployeeNotAvailableException | сотрудник недоступен или превышен лимит смен |
+| ExpiredDocumentException | истёк срок действия документа |

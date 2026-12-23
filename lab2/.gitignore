@@ -1,0 +1,7 @@
+build/
+hotel
+*.exe
+*.o
+.vs/
+.vscode/
+.idea/
