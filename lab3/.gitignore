@@ -1,0 +1,7 @@
+build/
+factory
+*.exe
+*.o
+.vs/
+.vscode/
+.idea/
