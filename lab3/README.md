@@ -34,6 +34,31 @@ cmake --build --preset windows-release
 - `src/factory_quality.cpp` — стандарты, контроль партий, дефекты и лабораторные испытания.
 - `src/factory_commerce.cpp` — поставщики, закупки, продажи, счета и доставка.
 - `src/factory_finance_safety.cpp` — счета, зарплата, бюджет, энергия, охрана труда и уведомления.
+- `tests/factory_tests.cpp` — 30 автономных тестов предметной модели (собственный минимальный harness, без внешних зависимостей).
+
+## Тесты
+
+В `tests/factory_tests.cpp` — 30 тестов на все заголовки предметной модели: сертификаты и обучение, персонал и смены, пропуска, материалы и склады, станки и датчики, ремонт и простои, спецификации и производственные заказы, партии, качество и лаборатория, закупки, продажи, счета и доставка, бюджет, энергетика, охрана труда и уведомления. Используется собственный минимальный тестовый harness без внешних зависимостей.
+
+Тестовый исполняемый файл `factory_tests` собирается вместе с проектом:
+
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+На Windows с многоконфигурационным генератором Visual Studio:
+
+```powershell
+cmake --preset windows-release
+cmake --build --preset windows-release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+Вручную без CMake: `g++ -std=c++17 -Iinclude tests/factory_tests.cpp -o factory_tests`.
+
+В CI тесты запускаются через `ctest` после smoke-теста консоли и перед статическим анализом `cppcheck`.
 
 ## Интерактивная консоль
 
