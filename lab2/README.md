@@ -42,6 +42,31 @@ cmake --build build
 - `src/console_frontdesk.cpp` — номера, гости, бронирования, счета и платежи.
 - `src/console_services.cpp` — ресторан, рум-сервис, парковка, конференц-зал, спа и трансферы.
 - `src/console_operations.cpp` — персонал, хозяйственная служба, отзывы, уведомления и жалобы.
+- `tests/hotel_tests.cpp` — 30 автономных тестов предметной модели (собственный минимальный harness, без внешних зависимостей).
+
+## Тесты
+
+В `tests/hotel_tests.cpp` — 30 тестов на все заголовки предметной модели: денежные суммы и даты, номера и этажи, гости и лояльность, бронирования и заселение, счета и платежи, ресторан, парковка, конференц-зал, спа, отзывы, персонал, хозяйственная служба и отчёт о загрузке. Используется собственный минимальный тестовый harness без внешних зависимостей.
+
+Тестовый исполняемый файл `hotel_tests` собирается вместе с проектом:
+
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+На Windows с многоконфигурационным генератором Visual Studio:
+
+```powershell
+cmake --preset windows-release
+cmake --build --preset windows-release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+Вручную без CMake: `g++ -std=c++17 -Iinclude tests/hotel_tests.cpp -o hotel_tests`.
+
+В CI тесты запускаются через `ctest` после smoke-теста консоли и перед статическим анализом `cppcheck`.
 
 ## Консольное управление
 
